@@ -1,0 +1,6 @@
+{
+  "ticket_id": "AUTH-123",
+  "summary": "Implement secure password reset",
+  "description": "As a user, I want to reset my password when I forget it.",
+  "acceptance_criteria": "1. User can request password reset via email.\n2. Reset email is sent with one-time token.\n3. Token expires in 10 minutes."
+}

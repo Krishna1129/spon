@@ -1,0 +1,13 @@
+diff --git a/auth/reset.py b/auth/reset.py
+index 123..456 100644
+--- a/auth/reset.py
++++ b/auth/reset.py
+@@ -10,3 +10,24 @@
++def request_password_reset(email: str) -> None:
++    token = create_one_time_token(email)
++    send_reset_email(email, token)
++
++def create_one_time_token(email: str) -> str:
++    ...
++
++TOKEN_TTL_MINUTES = 15

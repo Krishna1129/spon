@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jira Ticket Evaluator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <main class="container">
+      <section class="hero card">
+        <p class="eyebrow">Hackathon Tooling</p>
+        <h1>Jira Ticket Evaluator</h1>
+        <p class="subtitle">
+          Check if a GitHub pull request actually satisfies Jira requirements.
+        </p>
+      </section>
+
+      <section class="card form-card">
+        <h2>Evaluate PR</h2>
+        <form action="/evaluate" method="post" class="grid-form">
+          <label>
+            GitHub PR URL
+            <input type="url" name="pr_url" placeholder="https://github.com/owner/repo/pull/123" required />
+          </label>
+
+          <label>
+            Jira Ticket ID (optional)
+            <input type="text" name="jira_ticket_id" placeholder="AUTH-123" />
+          </label>
+
+          <div class="divider">or paste ticket details</div>
+
+          <label>
+            Jira Summary
+            <input type="text" name="summary" placeholder="Implement secure password reset" />
+          </label>
+
+          <label>
+            Jira Description
+            <textarea name="description" rows="4" placeholder="As a user, I want to reset my password..."></textarea>
+          </label>
+
+          <label>
+            Acceptance Criteria
+            <textarea name="acceptance_criteria" rows="5" placeholder="1. User can request password reset via email&#10;2. Reset email sent&#10;3. Token expires in 10 minutes"></textarea>
+          </label>
+
+          <button type="submit">Run Evaluation</button>
+        </form>
+      </section>
+
+      {% if error %}
+      <section class="card error-card">
+        <h3>Evaluation Error</h3>
+        <p>{{ error }}</p>
+      </section>
+      {% endif %}
+
+      {% if result %}
+      <section class="card verdict-card verdict-{{ result.verdict|lower }}">
+        <div>
+          <p class="label">Overall Verdict</p>
+          <h2>{{ result.verdict }}</h2>
+        </div>
+        <div class="meta">
+          <p><span>Confidence</span> {{ "%.2f"|format(result.confidence) }}</p>
+          <p><span>Notes</span> {{ result.notes }}</p>
+        </div>
+      </section>
+
+      <section class="card requirements-card">
+        <h3>Per-Requirement Evaluation</h3>
+        <div class="req-list">
+          {% for item in result.requirements %}
+          <article class="req-item req-{{ item.status|lower }}">
+            <header>
+              <span class="req-id">#{{ item.requirement_id }}</span>
+              <span class="pill">{{ item.status }}</span>
+            </header>
+            <p class="req-text">{{ item.requirement_text }}</p>
+            <p class="reasoning">{{ item.reasoning }}</p>
+            <p class="evidence">
+              {% if item.evidence_file %}
+              Evidence: {{ item.evidence_file }}{% if item.evidence_line %} : line {{ item.evidence_line }}{% endif %}
+              {% else %}
+              Evidence: Not found in diff
+              {% endif %}
+            </p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
